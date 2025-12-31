@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year 2026 🎆</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    overflow:hidden;
+    font-family:'Arial',sans-serif;
+    background:linear-gradient(to bottom,#000,#0a0e27,#1a1a3e);
+    height:100vh;
+    position:relative;
+}
+
+/* Canvas */
+canvas{
+    position:absolute;
+    inset:0;
+    z-index:1;
+}
+
+/* Teks Tengah */
+.text-container{
+    position:absolute;
+    top:45%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:3;
+    text-align:center;
+    color:#fff;
+}
+
+.main-text{
+    font-size:4rem;
+    font-weight:bold;
+    text-shadow:0 0 20px #ff00de,0 0 40px #00fff2;
+    animation:glow 2s infinite alternate;
+}
+
+.typing-text{
+    margin-top:20px;
+    font-size:1.3rem;
+    min-height:2.5em;
+    color:#ffdede;
+    text-shadow:0 0 10px #ff9de2;
+}
+
+@keyframes glow{
+    from{ text-shadow:0 0 20px #ff00de }
+    to{ text-shadow:0 0 40px #00fff2 }
+}
+
+/* Responsive */
+@media(max-width:768px){
+    .main-text{font-size:2.2rem}
+    .typing-text{font-size:1rem}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+<canvas id="confetti"></canvas>
+
+<div class="text-container">
+    <h1 class="main-text">Happy New Year 2026 🎆</h1>
+    <div class="typing-text" id="typing"></div>
+</div>
+
+<script>
+/* ================= FIREWORKS ================= */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let fireworks=[],particles=[];
+
+class Firework{
+    constructor(){
+        this.x=Math.random()*canvas.width;
+        this.y=canvas.height;
+        this.targetY=Math.random()*canvas.height*0.4;
+        this.speed=6;
+        this.hue=Math.random()*360;
+    }
+    update(){
+        this.y-=this.speed;
+        if(this.y<=this.targetY){ this.explode(); return false }
+        return true;
+    }
+    draw(){
+        ctx.fillStyle=`hsl(${this.hue},100%,60%)`;
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,3,0,Math.PI*2);
+        ctx.fill();
+    }
+    explode(){
+        for(let i=0;i<40;i++) particles.push(new Particle(this.x,this.y,this.hue))
+    }
+}
+
+class Particle{
+    constructor(x,y,h){
+        let a=Math.random()*Math.PI*2;
+        let s=Math.random()*5+2;
+        this.x=x; this.y=y;
+        this.vx=Math.cos(a)*s;
+        this.vy=Math.sin(a)*s;
+        this.alpha=1;
+        this.hue=h;
+    }
+    update(){
+        this.vy+=0.05;
+        this.x+=this.vx;
+        this.y+=this.vy;
+        this.alpha-=0.02;
+        return this.alpha>0;
+    }
+    draw(){
+        ctx.fillStyle=`hsla(${this.hue},100%,60%,${this.alpha})`;
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,2,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+function animateFireworks(){
+    ctx.fillStyle="rgba(0,0,0,0.15)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    if(Math.random()<0.05) fireworks.push(new Firework());
+
+    fireworks=fireworks.filter(f=>{f.draw();return f.update()});
+    particles=particles.filter(p=>{p.draw();return p.update()});
+
+    requestAnimationFrame(animateFireworks);
+}
+animateFireworks();
+
+/* ================= CONFETTI ================= */
+const confettiCanvas=document.getElementById("confetti");
+const cctx=confettiCanvas.getContext("2d");
+confettiCanvas.width=innerWidth;
+confettiCanvas.height=innerHeight;
+
+let confettis=[];
+for(let i=0;i<150;i++){
+    confettis.push({
+        x:Math.random()*innerWidth,
+        y:Math.random()*innerHeight,
+        r:Math.random()*6+2,
+        d:Math.random()*innerHeight,
+        c:`hsl(${Math.random()*360},100%,50%)`
+    });
+}
+
+function animateConfetti(){
+    cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+    confettis.forEach(cf=>{
+        cctx.fillStyle=cf.c;
+        cctx.beginPath();
+        cctx.arc(cf.x,cf.y,cf.r,0,Math.PI*2);
+        cctx.fill();
+        cf.y+=1.5;
+        if(cf.y>innerHeight) cf.y=-10;
+    });
+    requestAnimationFrame(animateConfetti);
+}
+animateConfetti();
+
+/* ================= TYPING TEXT ================= */
+const texts=[
+"✨ Semoga 2026 membawa kebahagiaan tanpa batas ✨",
+"💖 Doa terbaik untuk Nina Nurani Mina Fitri 💖",
+"🌸 Semoga selalu sehat, sukses, dan dikelilingi cinta 🌸",
+"🤍 Semoga semua mimpi indah perlahan menjadi nyata 🤍",
+"🎉 Selamat Tahun Baru 2026 🎉"
+];
+
+let index=0,char=0,el=document.getElementById("typing");
+
+function type(){
+    if(char<texts[index].length){
+        el.textContent+=texts[index][char++];
+        setTimeout(type,60);
+    }else{
+        setTimeout(erase,2000);
+    }
+}
+function erase(){
+    if(char>0){
+        el.textContent=texts[index].substring(0,--char);
+        setTimeout(erase,30);
+    }else{
+        index=(index+1)%texts.length;
+        setTimeout(type,500);
+    }
+}
+type();
+
+/* Resize */
+addEventListener("resize",()=>{
+    canvas.width=confettiCanvas.width=innerWidth;
+    canvas.height=confettiCanvas.height=innerHeight;
+});
+</script>
+
+</body>
+</html>
